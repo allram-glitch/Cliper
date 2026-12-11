@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Auto Clip Cutter</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--line:#26344c;--muted:#9aa9c0;--accent:#7c5cff;--cyan:#38d9c5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1c2350 0,transparent 40%),var(--bg);color:#f5f7ff;font:15px Inter,system-ui,Arial}
+.wrap{max-width:940px;margin:auto;padding:26px 18px 60px}.top{display:flex;align-items:center;gap:12px;margin:10px 0 26px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#25c9c4);display:grid;place-items:center;font-size:23px}.brand{font-weight:800;font-size:18px}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.hero{margin:20px 0 24px}.hero h1{font-size:clamp(28px,6vw,43px);line-height:1.08;margin:0 0 10px;letter-spacing:-1.4px}.hero h1 span{color:#a998ff}.hero p{color:var(--muted);line-height:1.6;margin:0}
+.panel{background:linear-gradient(180deg,#141e32,#101827);border:1px solid var(--line);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 18px 50px #0003}
+.label{font-weight:700;margin:0 0 10px;display:block}.drop{border:1.5px dashed #485a7a;border-radius:16px;padding:25px 14px;text-align:center;background:#0c1423;cursor:pointer}.drop strong{display:block;margin:9px 0 5px}.drop small,.hint{color:var(--muted);font-size:12px}.drop input{display:none}.filename{color:var(--cyan);margin-top:8px;font-size:13px;overflow-wrap:anywhere}
+textarea{width:100%;min-height:112px;resize:vertical;background:#0b1321;border:1px solid #34435d;border-radius:13px;padding:13px;color:white;font:inherit;outline:none}textarea:focus{border-color:#8976ff}
+.options{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.opt{border:1px solid #35435b;border-radius:12px;padding:13px;text-align:center;background:#0c1423;cursor:pointer;font-weight:700}.opt input{accent-color:var(--accent)}.opt:has(input:checked){border-color:#9b88ff;background:#29224b}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:17px 0 9px}.num{width:90px;background:#0b1321;border:1px solid #34435d;border-radius:10px;padding:10px;color:white}
+button{border:0;border-radius:13px;padding:15px 18px;font:700 15px inherit;cursor:pointer}.primary{width:100%;color:white;background:linear-gradient(100deg,#7557ff,#4e78ff);margin-top:18px;box-shadow:0 8px 24px #654dff44}.primary:disabled{opacity:.55;cursor:wait}
+.status{display:none;margin-top:15px;padding:13px;border-radius:12px;background:#0b1321;color:#bfcbe0;line-height:1.5}.status.show{display:block}.bar{height:5px;border-radius:9px;background:#28354b;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:35%;background:linear-gradient(90deg,var(--accent),var(--cyan));animation:move 1.3s infinite alternate}@keyframes move{to{width:95%}}
+.results{display:grid;gap:12px}.clip{border:1px solid var(--line);border-radius:15px;padding:14px;background:#0d1524}.cliphead{display:flex;justify-content:space-between;gap:10px;align-items:center}.clip h3{font-size:15px;margin:0}.time{font-size:12px;color:var(--cyan);white-space:nowrap}.clip p{color:var(--muted);font-size:13px;line-height:1.5}.clip a,.zip{display:inline-block;text-decoration:none;color:white;background:#26365a;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:700}.zip{background:#5945bf;margin-bottom:12px}
+footer{color:#78869e;font-size:12px;text-align:center;margin:24px 0;line-height:1.6}
+@media(min-width:700px){.panel{padding:26px}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.hero{margin-top:35px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="logo">✂</div><div><div class="brand">AI AUTO CLIP CUTTER</div><div class="sub">Find the moment. Cut automatically.</div></div></header>
+<section class="hero"><h1>Video panjang jadi <span>klip terbaik.</span></h1><p>Jelaskan momen yang kamu cari. AI akan menganalisis video, menemukan timestamp, lalu memotongnya otomatis.</p></section>
+<section class="panel">
+<label class="label">1. Upload video</label>
+<label class="drop" for="video"><div style="font-size:30px">⇧</div><strong>Pilih video dari perangkat</strong><small>MP4, MOV, WEBM, AVI, MKV · batas awal 450 MB</small><div class="filename" id="filename">Belum ada video dipilih</div><input id="video" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-msvideo,video/x-matroska"></label>
+<div style="margin-top:20px"><label class="label" for="description">2. Deskripsikan momen yang dicari</label><textarea id="description" placeholder="Contoh: Cari momen paling lucu ketika orang terkejut, tertawa, atau melakukan sesuatu yang tidak terduga. Pilih bagian yang paling menarik dan abaikan jeda kosong."></textarea><div class="hint" style="margin-top:7px">Tulis spesifik agar hasil pencarian lebih tepat.</div></div>
+<div class="two"><div><div class="row"><label class="label" style="margin:0">3. Durasi setiap klip</label></div><div class="options">
+<label class="opt"><input type="radio" name="duration" value="15" checked> 15 detik</label>
+<label class="opt"><input type="radio" name="duration" value="20"> 20 detik</label>
+<label class="opt"><input type="radio" name="duration" value="30"> 30 detik</label>
+</div></div><div><div class="row"><label class="label" for="maxClips" style="margin:0">4. Maksimal jumlah klip</label></div><input class="num" id="maxClips" type="number" min="1" max="20" value="5"><div class="hint" style="margin-top:8px">Pilih 1 sampai 20 klip.</div></div></div>
+<button class="primary" id="go">✦ ANALISIS & POTONG VIDEO</button>
+<div class="status" id="status"><span id="statusText">Menyiapkan video...</span><div class="bar"><i></i></div></div>
+</section>
+<section class="panel" id="resultPanel" hidden><div class="row"><div><div class="label" style="margin:0">Hasil potongan video</div><div class="hint" id="resultSummary"></div></div></div><a class="zip" id="zip" href="#" hidden>↓ Download semua (ZIP)</a><div class="results" id="results"></div></section>
+<footer>AI menggunakan Gemini API · Pemotongan menggunakan FFmpeg<br>Gunakan video yang kamu miliki atau punya izin untuk mengedit.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), video=$("#video"), status=$("#status");
+video.addEventListener("change",()=>$("#filename").textContent=video.files[0]?.name||"Belum ada video dipilih");
+$("#go").addEventListener("click",async()=>{
+ const file=video.files[0], description=$("#description").value.trim();
+ if(!file)return alert("Pilih video terlebih dahulu.");
+ if(!description)return alert("Isi deskripsi momen yang ingin dicari.");
+ const duration=document.querySelector('input[name="duration"]:checked').value;
+ const maxClips=Math.max(1,Math.min(20,Number($("#maxClips").value)||5));
+ const form=new FormData();form.append("video",file);form.append("description",description);form.append("duration",duration);form.append("maxClips",maxClips);
+ $("#go").disabled=true;$("#go").textContent="SEDANG MENGANALISIS...";status.classList.add("show");$("#statusText").textContent="Mengunggah video dan meminta AI mencari momen yang sesuai. Proses bisa memerlukan beberapa menit.";
+ $("#resultPanel").hidden=true;
+ try{
+  const response=await fetch("/api/create-clips",{method:"POST",body:form});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"Gagal memproses video.");
+  $("#resultPanel").hidden=false;$("#resultSummary").textContent=data.message||"Selesai.";
+  $("#results").innerHTML="";
+  if(data.clips?.length){
+   $("#zip").hidden=false;$("#zip").href=data.zipUrl;
+   for(const c of data.clips){
+    const el=document.createElement("article");el.className="clip";
+    const h=document.createElement("div");h.className="cliphead";
+    const title=document.createElement("h3");title.textContent=`Klip ${c.id}: ${c.title}`;
+    const time=document.createElement("span");time.className="time";time.textContent=`${c.start}s – ${c.end}s`;
+    h.append(title,time);
+    const p=document.createElement("p");p.textContent=c.reason;
+    const a=document.createElement("a");a.href=c.url;a.textContent="↓ Download MP4";
+    el.append(h,p,a);$("#results").append(el);
+   }
+  }else{$("#zip").hidden=true;$("#results").textContent=data.message;}
+ }catch(e){alert(e.message)}
+ finally{$("#go").disabled=false;$("#go").textContent="✦ ANALISIS & POTONG VIDEO";status.classList.remove("show")}
+});
+</script></body></html>
